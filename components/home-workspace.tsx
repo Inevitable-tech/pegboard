@@ -47,6 +47,7 @@ import { accountGuard, isAccountScopeError } from "@/lib/offline/account-guard";
 import { listNoteDrafts } from "@/lib/offline/db";
 import {
   classifyClipboardPaste,
+  classifySearchPaste,
   executePasteImport,
   executePasteUndo,
   formatImportToast,
@@ -703,7 +704,7 @@ export function HomeWorkspace() {
   const handleInputPaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
     if (!user || pasteImporting || undoing) return;
     const pastedText = event.clipboardData.getData("text/plain");
-    const plan = classifyClipboardPaste({
+    const plan = classifySearchPaste({
       pastedText,
       currentValue: homeQuery,
       selectionStart: event.currentTarget.selectionStart,
@@ -1165,13 +1166,27 @@ export function HomeWorkspace() {
                 {analysis.singleUrl.parsed.canonicalUrl}
               </span>
             </div>
-            <span className="text-[11.5px] text-muted-foreground">
-              {analysis.singleUrl.existingToolId
-                ? "按 Enter 查看已收藏工具"
-                : capacity?.level === "limit"
+            {analysis.singleUrl.existingToolId ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setScope("all");
+                  setPromptCategory(null);
+                  setBulkModeHint(false);
+                  setHomeQuery(`site:${analysis.singleUrl?.parsed.domain}`);
+                  inputRef.current?.focus();
+                }}
+              >
+                搜索此网站
+              </Button>
+            ) : (
+              <span className="text-[11.5px] text-muted-foreground">
+                {capacity?.level === "limit"
                   ? `免费账号已达 ${capacity.limit} 个工具上限，请先移除一个工具`
                   : "按 Enter 立即收藏"}
-            </span>
+              </span>
+            )}
           </div>
         )}
 

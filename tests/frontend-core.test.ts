@@ -5,6 +5,7 @@ import {
   canonicalizeUrl,
   splitLineRespectingUrlCommas,
 } from "../lib/url-parser.ts";
+import { classifySearchPaste } from "../lib/paste-import.ts";
 import { buildSearchIndex, searchIndexedTools } from "../lib/search.ts";
 import {
   normalizeProductEvent,
@@ -262,4 +263,23 @@ test("NAV_LINKS points to the three fixed navigation destinations", async () => 
     NAV_LINKS.map((link) => link.url),
     ["https://aihot.news/", "http://poche.app/", "https://bidclub.ai/"]
   );
+});
+
+test("pasting a saved page leaves it in the composer for opening or searching its site", () => {
+  const saved = new Map([["https://example.com/a", { id: "a", name: "Page A" }]]);
+  const pastedText = "https://www.example.com/a?utm_source=copy";
+  const params = {
+    pastedText, currentValue: "old", selectionStart: 0, selectionEnd: 3,
+    existingSavedByCanonical: saved, existingPendingByCanonical: new Map(),
+  };
+  assert.equal(classifySearchPaste(params).kind, "passthrough");
+  assert.equal(classifySearchPaste({ ...params, pastedText: "https://example.com/new" }).kind, "import");
+  const { singleUrl } = analyzeInput(pastedText, saved);
+  assert.equal(singleUrl?.existingToolId, "a");
+  const query = `site:${singleUrl?.parsed.domain}`;
+  assert.equal(analyzeInput(query, saved).mode, "search");
+  const index = buildSearchIndex(["example.com/a", "example.com/b", "otherexample.com/a"].map(
+    path => normalizeToolSummary({ url: `https://${path}`, name: path })
+  ));
+  assert.deepEqual(searchIndexedTools(index, query).map(t => t.name).sort(), ["example.com/a", "example.com/b"]);
 });

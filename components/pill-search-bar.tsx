@@ -224,7 +224,7 @@ export function PillSearchBar({
                 >
                   {singleUrl.existingToolId ? (
                     <>
-                      查看已收藏
+                      打开卡片
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </>
                   ) : (

@@ -122,6 +122,13 @@ export function searchIndexedTools(
       .map((entry) => entry.tool);
   }
 
+  const site = /^site:(\S+)$/.exec(query)?.[1];
+  if (site) {
+    return index.filter(entry => entry.domainLower === site)
+      .sort((a, b) => b.collectedTs - a.collectedTs)
+      .map(entry => entry.tool);
+  }
+
   const promptOnly = /^(?:prompts?|提示词)$/.test(query);
   const compactQuery = query.replace(/\s+/g, "");
   const promptCategory = PROMPT_CATEGORIES.find(({ id, label }) =>
