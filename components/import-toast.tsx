@@ -276,6 +276,7 @@ export function ImportToast({
       ),
       {
         id: sonnerId,
+        className: "border-0 bg-transparent p-0 shadow-none",
         duration: Infinity,
         // Work that is still running (or being undone) can't be swiped away.
         dismissible: !toast.busy && !undoing,
