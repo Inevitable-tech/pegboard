@@ -59,6 +59,15 @@ export function timestampsMatch(
   return Number.isFinite(pa) && Number.isFinite(pb) && pa === pb;
 }
 
+// Let the search field display saved links through its existing single URL controls.
+export function classifySearchPaste(params: ClassifyPasteParams): PasteClassification {
+  const plan = classifyClipboardPaste(params);
+  if (plan.kind === "import" && !plan.isBulk && plan.alreadySaved.length) {
+    return { kind: "passthrough" };
+  }
+  return plan;
+}
+
 /**
  * Determines whether a clipboard paste into the home search box is a deliberate
  * paste of one URL or a pure URL list (direct import) vs. ordinary text / partial editing.
