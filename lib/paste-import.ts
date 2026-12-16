@@ -785,7 +785,7 @@ export function formatImportToast(summary: PasteImportSummary): FormattedToastMe
     if (savedCount === 1) {
       return {
         tone: "ok",
-        text: "已添加到 Toolbox",
+        text: "已添加到 Pegboard",
         detail: summary.newlySaved[0].name,
         canUndo,
         undoLabel: "撤销",

@@ -4,7 +4,7 @@ import * as React from "react";
 import { signIn } from "next-auth/react";
 import { ArrowRight } from "lucide-react";
 import { BayerDitherStrip, DitherAuthPlate } from "@/components/dither-primitives";
-import { PixelToolboxMark } from "@/components/pixel-art";
+import { PegboardMark } from "@/components/pixel-art";
 import { Button } from "@/components/ui/button";
 import { LEGACY_PRODUCTION_ORIGIN } from "@/lib/toolbox-origins";
 
@@ -26,9 +26,7 @@ export function AuthScreen() {
             {/* Left / Top: Cyanotype 4x4 Bayer Ordered Dither Plate */}
             <div className="relative md:col-span-5 border-b md:border-b-0 md:border-r border-border">
               <DitherAuthPlate className="h-[180px] sm:h-[210px] md:h-full md:min-h-[320px] w-full" />
-              <div className="pointer-events-none absolute left-5 top-5 flex h-9 w-9 items-center justify-center rounded-[7px] border border-foreground/20 bg-card/95 shadow-[0_2px_0_rgba(15,23,38,0.08)]">
-                <PixelToolboxMark className="h-5 w-5" />
-              </div>
+              <PegboardMark className="pointer-events-none absolute left-5 top-5 h-9 w-9 shrink-0 drop-shadow-sm" />
             </div>
 
             {/* Right / Bottom: Minimal Title Plate & Sign-In */}
@@ -36,7 +34,7 @@ export function AuthScreen() {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <h1 className="font-editorial text-[34px] sm:text-[38px] font-medium leading-[1.06] tracking-[-0.025em] text-foreground">
-                    Toolbox
+                    Pegboard
                   </h1>
                   <p className="text-[14px] leading-relaxed text-muted-foreground">
                     个人工具档案与更新追踪

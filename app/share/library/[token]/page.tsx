@@ -13,7 +13,7 @@ import { isPublicTarget } from "@/lib/server/public-target";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "分享的工具库 · Toolbox",
+  title: "分享的工具库 · Pegboard",
   robots: { index: false, follow: false },
 };
 

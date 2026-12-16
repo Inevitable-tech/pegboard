@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AlertTriangle, Compass, Plus, LogOut, RefreshCw } from "lucide-react";
 import { AuthScreen } from "@/components/auth-screen";
-import { PixelStatusDot, PixelToolboxMark } from "@/components/pixel-art";
+import { PixelStatusDot, PegboardMark } from "@/components/pixel-art";
 import { ClipboardOffer } from "@/components/clipboard-offer";
 import { useToolbox } from "@/components/providers/toolbox-provider";
 import { Button } from "@/components/ui/button";
@@ -179,11 +179,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href="/"
               className="group flex items-center gap-1.5 sm:gap-2 text-foreground shrink-0"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-foreground/20 bg-card shadow-[0_1px_0_rgba(15,23,38,0.08)] transition-colors group-hover:border-[var(--brand)]">
-                <PixelToolboxMark className="h-5 w-5" />
-              </span>
+              <PegboardMark className="h-7 w-7 shrink-0 drop-shadow-sm" />
               <span className="sr-only font-editorial text-[16.5px] font-medium leading-none tracking-[-0.02em] min-[350px]:not-sr-only sm:text-[18.5px]">
-                Toolbox
+                Pegboard
               </span>
             </Link>
 

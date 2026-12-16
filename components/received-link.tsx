@@ -24,7 +24,7 @@ export function ReceivedLink() {
     saving.current.add(hash);
     const isCurrent = () => location.hash === hash && accountGuard.isCurrent(userId, accountEpoch);
     setDraft(undefined);
-    setToast({ id: "share-saving", tone: "info", text: "正在添加到 Toolbox…", busy: true, canUndo: false });
+    setToast({ id: "share-saving", tone: "info", text: "正在添加到 Pegboard…", busy: true, canUndo: false });
     const showError = (text: string) => {
       setToast({ id: "share-error", tone: "error", text, canUndo: false });
       setDraft(url);

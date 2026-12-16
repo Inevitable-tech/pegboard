@@ -73,7 +73,7 @@ export async function generateMetadata({
   const { token } = await params;
   if (!UUID_RE.test(token)) {
     return {
-      title: "分享档案 · Toolbox",
+      title: "分享档案 · Pegboard",
       robots: { index: false, follow: false },
     };
   }
@@ -81,7 +81,7 @@ export async function generateMetadata({
     const row = await findSharedProduct(token);
     if (!row) {
       return {
-        title: "分享链接不可用 · Toolbox",
+        title: "分享链接不可用 · Pegboard",
         robots: { index: false, follow: false },
       };
     }
@@ -89,15 +89,15 @@ export async function generateMetadata({
     const desc =
       typeof row.description === "string" && row.description
         ? row.description.slice(0, 140)
-        : `在 Toolbox 查看「${name}」的公开工具档案、社区评价与产品动态。`;
+        : `在 Pegboard 查看「${name}」的公开工具档案、社区评价与产品动态。`;
     return {
-      title: `${name} · Toolbox 分享档案`,
+      title: `${name} · Pegboard 分享档案`,
       description: desc,
       robots: { index: false, follow: false },
     };
   } catch {
     return {
-      title: "分享档案 · Toolbox",
+      title: "分享档案 · Pegboard",
       robots: { index: false, follow: false },
     };
   }

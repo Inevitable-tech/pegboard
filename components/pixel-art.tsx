@@ -6,11 +6,10 @@ import { cn } from "@/lib/utils";
  * Light Dither identity. Prussian ink + Risograph Cobalt.
  */
 
-export function PixelToolboxMark({ className }: { className?: string }) {
+export function PegboardMark({ className }: { className?: string }) {
   return (
-    // Shared with the SVG favicon so the small marks stay identical.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/icons/toolbox-v2.svg" alt="" className={className} />
+    <img src="/icons/pegboard-96.png" alt="" className={className} />
   );
 }
 

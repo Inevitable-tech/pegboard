@@ -186,7 +186,7 @@ export function LibraryShareDialog({
     setSharingNative(true);
     try {
       await navigator.share({
-        title: "我的 Toolbox 工具库",
+        title: "我的 Pegboard 工具库",
         url: shareUrl,
       });
     } catch (err) {

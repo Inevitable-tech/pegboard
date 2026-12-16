@@ -22,7 +22,7 @@ export function shareReceiptResponse(request: Request, fragment: URLSearchParams
   headers.set("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${receipt}'; frame-ancestors 'none'`);
   // Only a top-level share POST can authorize the matching hash in this tab.
   return new Response(
-    `<!doctype html><meta charset="utf-8"><title>Toolbox</title><script nonce="${receipt}">` +
+    `<!doctype html><meta charset="utf-8"><title>Pegboard</title><script nonce="${receipt}">` +
     `const hash=${hash};try{sessionStorage.setItem(${JSON.stringify(SHARE_RECEIPT_KEY)},hash)}catch{}location.replace('/'+hash)</script>`,
     { headers },
   );

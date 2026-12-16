@@ -28,21 +28,20 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Toolbox · 个人工具库与产品更新追踪",
+  title: "Pegboard · 个人工具库与产品更新追踪",
   description:
     "个人工具档案库：网址归档、本地离线检索、社区评价核对与产品更新记录。",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Toolbox",
+    title: "Pegboard",
   },
   icons: {
     icon: [
-      { url: "/icons/toolbox-32-v2.png", type: "image/png", sizes: "32x32" },
-      { url: "/icons/toolbox-favicon-v2.svg", type: "image/svg+xml", sizes: "any" },
+      { url: "/icons/pegboard-32.png", type: "image/png", sizes: "32x32" },
     ],
-    apple: { url: "/icons/toolbox-apple-v2.png", sizes: "180x180" },
+    apple: { url: "/icons/pegboard-apple.png", sizes: "180x180" },
   },
 };
 
