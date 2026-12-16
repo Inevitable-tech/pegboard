@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { PixelToolboxMark } from "@/components/pixel-art";
+import { PegboardMark } from "@/components/pixel-art";
 import { useToolbox } from "@/components/providers/toolbox-provider";
 
 import { useControlWidth } from "@/components/ui/use-control-width";
@@ -18,7 +18,7 @@ export function SharedToolMasthead({
 }) {
   const { user, authLoading } = useToolbox();
 
-  const action = !authLoading && user ? "我的工具库" : "打开 Toolbox";
+  const action = !authLoading && user ? "我的工具库" : "打开 Pegboard";
   const actionRef = useControlWidth<HTMLAnchorElement>(action);
 
   return (
@@ -34,11 +34,9 @@ export function SharedToolMasthead({
             href="/"
             className="group flex shrink-0 items-center gap-1.5 sm:gap-2 text-foreground"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-foreground/20 bg-card shadow-[0_1px_0_rgba(15,23,38,0.08)] transition-colors group-hover:border-[var(--brand)]">
-              <PixelToolboxMark className="h-5 w-5" />
-            </span>
+            <PegboardMark className="h-7 w-7 shrink-0 drop-shadow-sm" />
             <span className="font-editorial text-[16.5px] sm:text-[18.5px] font-medium leading-none tracking-[-0.02em]">
-              Toolbox
+              Pegboard
             </span>
           </Link>
 

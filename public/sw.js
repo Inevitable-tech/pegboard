@@ -1,4 +1,4 @@
-/* Toolbox PWA Service Worker
+/* Pegboard PWA Service Worker
  * - Versioned app shell caching (HTML navigation + Next.js static assets)
  * - On-demand tool thumbnail caching with bounded LRU eviction
  * - Epoch-gated private cache clearing on sign-out and account switch so
@@ -26,13 +26,12 @@ function offlineToolPage() {
 const SHELL_URLS = [
   "/",
   "/feed",
-  "/icons/toolbox-v2.svg",
-  "/icons/toolbox-favicon-v2.svg",
-  "/icons/toolbox-32-v2.png",
-  "/icons/toolbox-192-v2.png",
-  "/icons/toolbox-512-v2.png",
-  "/icons/toolbox-maskable-v2.png",
-  "/icons/toolbox-apple-v2.png",
+  "/icons/pegboard-96.png",
+  "/icons/pegboard-32.png",
+  "/icons/pegboard-192.png",
+  "/icons/pegboard-512.png",
+  "/icons/pegboard-maskable.png",
+  "/icons/pegboard-apple.png",
 ];
 
 function isShareDossier(url) {

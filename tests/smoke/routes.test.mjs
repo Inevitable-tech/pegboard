@@ -66,18 +66,27 @@ test("library, feed and navigation pages serve HTML", async () => {
     const response = await request(path);
     assert.equal(response.status, 200, path);
     assert.match(response.headers.get("content-type") || "", /text\/html/, path);
-    await response.body?.cancel();
+    assert.match(await response.text(), /<title>Pegboard/);
   }
 });
 
 test("PWA exposes the share target and service worker", async () => {
   const manifest = await request("/manifest.webmanifest");
   assert.equal(manifest.status, 200);
-  assert.equal((await manifest.json()).share_target.action, "/receive");
+  const data = await manifest.json();
+  assert.equal(data.share_target.action, "/receive");
+  assert.equal(data.short_name, "Pegboard");
   const worker = await request("/sw.js");
   assert.equal(worker.status, 200);
   assert.match(worker.headers.get("cache-control") || "", /no-store/);
-  await worker.body?.cancel();
+  const script = await worker.text();
+  for (const { src } of data.icons) {
+    assert.ok(script.includes(src), src);
+    const icon = await request(src);
+    assert.equal(icon.status, 200, src);
+    assert.equal(icon.headers.get("content-type"), "image/png");
+    await icon.body?.cancel();
+  }
 });
 
 test("guest session and private routes expose no account data", async () => {

@@ -172,7 +172,7 @@ export function ToolShareSheet({
     setSharingNative(true);
     try {
       await navigator.share({
-        title: `${toolName} · Toolbox 工具档案`,
+        title: `${toolName} · Pegboard 工具档案`,
         url: shareUrl,
       });
     } catch (err) {
@@ -230,7 +230,7 @@ export function ToolShareSheet({
             分享「{toolName}」
           </Drawer.Title>
           <Drawer.Description className="text-[12.5px] leading-relaxed text-muted-foreground">
-            访客无需登录即可查看，并可收藏到自己的 Toolbox。
+            访客无需登录即可查看，并可收藏到自己的 Pegboard。
           </Drawer.Description>
         </div>
 

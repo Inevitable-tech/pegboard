@@ -374,7 +374,7 @@ export function HomeWorkspace() {
           setSingleFeedback({
             tone: "ok",
             text: res.created
-              ? "已添加到 Toolbox，正在后台补全资料与截图。"
+              ? "已添加到 Pegboard，正在后台补全资料与截图。"
               : "已在工具库中。",
           });
         }
@@ -577,7 +577,7 @@ export function HomeWorkspace() {
         tone: "info",
         text: onlineNow
           ? classification.targets.length === 1
-            ? "正在添加到 Toolbox…"
+            ? "正在添加到 Pegboard…"
             : `正在添加 ${classification.targets.length} 个工具…`
           : classification.targets.length === 1
             ? "正在暂存待同步…"

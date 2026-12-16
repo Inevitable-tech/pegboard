@@ -202,7 +202,7 @@ export function ClipboardOffer({
     return {
       id: "clipboard-" + (visibleUrl || "result"),
       tone: notice?.tone ?? (atFreeLimit ? "warning" : "info"),
-      text: notice?.text ?? (saving ? "正在添加到 Toolbox…" : atFreeLimit ? `识别到复制的网址（已达 ${saveLimit} 个免费上限）` : "导入剪贴板中的网址？"),
+      text: notice?.text ?? (saving ? "正在添加到 Pegboard…" : atFreeLimit ? `识别到复制的网址（已达 ${saveLimit} 个免费上限）` : "导入剪贴板中的网址？"),
       detail: visibleUrl || undefined,
       actionLabel: visibleUrl && !saving && !atFreeLimit ? "导入" : undefined,
       busy: saving,

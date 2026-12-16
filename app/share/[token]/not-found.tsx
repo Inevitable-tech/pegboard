@@ -23,7 +23,7 @@ export default function SharedNotFound() {
             <Button asChild variant="outline" size="sm">
               <Link href="/">
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>打开 Toolbox</span>
+                <span>打开 Pegboard</span>
               </Link>
             </Button>
           </div>
