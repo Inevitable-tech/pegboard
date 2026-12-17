@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { Drawer } from "@base-ui/react/drawer";
 import { BayerDitherStrip } from "@/components/dither-primitives";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StateButton } from "@/components/ui/state-button";
 import {
@@ -244,26 +243,6 @@ export function LibraryShareDialog({
             </Drawer.Close>
 
             <div className="flex flex-col space-y-1.5 pr-7 text-left">
-              <div className="flex flex-wrap items-center gap-2">
-                {shareUrl ? (
-                  <>
-                    <Badge variant="positive" className="font-mono text-[10.5px]">
-                      已开启分享
-                    </Badge>
-                    <span className="font-mono text-[11px] text-muted-foreground">
-                      实时同步
-                    </span>
-                  </>
-                ) : sharePath === null ? (
-                  <Badge variant="outline" className="font-mono text-[10.5px]">
-                    未开启
-                  </Badge>
-                ) : (
-                  <Badge variant="brand" className="font-mono text-[10.5px]">
-                    公开只读链接
-                  </Badge>
-                )}
-              </div>
               <Drawer.Title className="font-editorial text-[20px] font-medium leading-snug tracking-[-0.02em] text-foreground">
                 分享工具库
               </Drawer.Title>

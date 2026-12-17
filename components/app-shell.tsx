@@ -109,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             ) : (
               <>
-                <Skeleton className="h-[252px] w-full rounded-[12px] sm:h-[278px] lg:h-[228px]" />
+                <Skeleton className="h-[196px] w-full rounded-[12px] sm:h-[212px]" />
                 <div className="grid gap-2.5"><Skeleton className="h-8 w-full" /><div className="h-5" /></div>
                 <ToolGridLoading />
               </>
@@ -406,7 +406,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               仍有尚未同步的本地内容
             </DialogTitle>
             <DialogDescription>
-              退出登录会清除当前账号在本机 IndexedDB 中的所有缓存和未同步数据：
+              退出登录会清除当前账号在本机中的所有缓存和未同步数据：
               <span className="mt-2 block rounded-[7px] border border-border bg-[var(--surface-tint)] px-3 py-2 font-mono text-[12px] text-foreground">
                 {unsyncedCounts.pendingImports > 0 && (
                   <span className="block">

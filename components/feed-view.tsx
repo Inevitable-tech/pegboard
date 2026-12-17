@@ -373,7 +373,7 @@ export function FeedView() {
       </div>
 
       <p aria-hidden={sort !== "popular" || undefined} className={cn("text-xs text-muted-foreground", sort !== "popular" && "invisible")}>
-        按近 30 天打开原文的独立账号计，每人一次，权重每 7 天减半，至少 2 人上榜。
+        按近期打开原文的人数排序。
       </p>
       {/* Feed List */}
       {loading && events.length === 0 ? (
