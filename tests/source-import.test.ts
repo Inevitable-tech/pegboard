@@ -97,3 +97,14 @@ test("search finds the edited prompt by its title, body or category", () => {
     assert.deepEqual(searchIndexedTools(index, query).map(tool => tool.id), ["design"], query);
   }
 });
+
+test("X cards prefer an edited title over the generated title and preserve the post", () => {
+  const promptText = "Prompt\nRemove layout shift from my product.";
+  const source = { url: "https://x.com/i/status/2", detail: { promptText, promptTitle: "修复页面布局跳动" } };
+  const tool = normalizeToolDetail(source);
+  assert.equal(tool.name, "修复页面布局跳动");
+  assert.equal(tool.prompt?.title, tool.name);
+  assert.equal(tool.prompt?.text, promptText);
+  const prompt = { title: "我的布局检查", text: promptText, category: "coding", version: 1 };
+  assert.equal(normalizeToolDetail({ ...source, prompt }).name, prompt.title);
+});

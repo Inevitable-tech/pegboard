@@ -482,7 +482,7 @@ export function normalizeToolSummary(raw: unknown): ToolSummary {
       prompt = { title: promptTitle, text: promptText, category: promptRecord.category, version: promptVersion };
     } else {
       const text = extractPrompt(sourceText);
-      const title = text.split("\n", 1)[0].slice(0, 100) || asString(r.name ?? r.title) || "X 提示词";
+      const title = asString(detailObj.promptTitle) || text.split("\n", 1)[0].slice(0, 100) || asString(r.name ?? r.title) || "X 提示词";
       prompt = { title, text, category: "general", version: 0 };
     }
   }
