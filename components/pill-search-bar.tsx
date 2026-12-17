@@ -3,7 +3,10 @@
 import * as React from "react";
 import { StateButton } from "@/components/ui/state-button";
 import { AnimatedHeight } from "@/components/ui/animated-height";
-import { ArrowRight, Loader2, Plus } from "lucide-react";
+import ArrowRight from "kubai-icons-react/line/icons/arrow-right";
+import Loader2 from "kubai-icons-react/line/icons/loader-circle";
+import Plus from "kubai-icons-react/line/icons/plus";
+import Search from "kubai-icons-react/line/icons/search";
 import {
   BULK_EMPTY_MIN_HEIGHT_PX,
   SINGLE_LINE_HEIGHT_PX,
@@ -61,11 +64,6 @@ function presenceState(open: boolean) {
   return open ? "open" : "closed";
 }
 
-/**
- * Composer-style search box: input on top, a quiet action row underneath.
- * Scope filters and the feed live in the library toolbar and the nav, so the bar
- * only carries what belongs to the input itself: bulk paste, clear, and the URL action.
- */
 export function PillSearchBar({
   inputRef,
   value,
@@ -85,7 +83,6 @@ export function PillSearchBar({
   const bulkActive = bulkModeHint || analysis.mode === "bulk-url";
   const hasValue = value.length > 0;
 
-  const showChip = usePresence(bulkActive);
   const showImporting = usePresence(pasteImporting);
   const showSend = usePresence(Boolean(liveSingleUrl));
 
@@ -94,6 +91,9 @@ export function PillSearchBar({
   const resize = React.useCallback(() => {
     const el = inputRef.current;
     if (!el) return;
+    if (!bulkModeHint) {
+      el.placeholder = el.clientWidth < 260 ? "搜索或粘贴网址收藏" : "搜索工具、提示词，或粘贴网址收藏";
+    }
     const minHeight =
       bulkModeHint && el.value.length === 0 ? BULK_EMPTY_MIN_HEIGHT_PX : SINGLE_LINE_HEIGHT_PX;
     const maxHeight = computeTextareaMaxHeight(window.innerWidth, window.innerHeight);
@@ -119,126 +119,105 @@ export function PillSearchBar({
     return () => window.removeEventListener("resize", resize);
   }, [resize]);
 
-  const placeholder = bulkModeHint
-    ? "粘贴多个网址，换行或逗号分隔…"
-    : "搜索工具、提示词，或粘贴网址收藏…";
-
   return (
-    <div className="mx-auto w-full max-w-[740px]">
-      <div
-        onPointerDown={(event) => {
-          const target = event.target as HTMLElement | null;
-          if (target && !target.closest("button, textarea")) {
-            event.preventDefault();
-            inputRef.current?.focus();
-          }
-        }}
-        className="search-composer flex cursor-text flex-col gap-2 rounded-[20px] px-4 pt-3.5 pb-2.5"
-      >
-        <AnimatedHeight>
-          <textarea
-            ref={inputRef}
-            rows={1}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            onPaste={onPaste}
-            onKeyDown={(e) => {
-              if (e.key === "Escape" && !value && !bulkModeHint) {
-                inputRef.current?.blur();
-              }
-              onKeyDown(e);
-            }}
-            placeholder={placeholder}
-            aria-label="搜索工具或粘贴网址"
-            className="block w-full min-w-0 resize-none bg-transparent p-0 font-sans text-[16px] sm:text-[15px] leading-[26px] text-foreground placeholder:text-muted-foreground focus:outline-none break-words [overflow-wrap:anywhere] overscroll-contain"
-          />
-        </AnimatedHeight>
+    <div
+      onPointerDown={(event) => {
+        const target = event.target as HTMLElement | null;
+        if (target && !target.closest("button, textarea")) {
+          event.preventDefault();
+          inputRef.current?.focus();
+        }
+      }}
+      className="search-composer group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 rounded-[10px] py-[5px] pl-3 pr-1.5 cursor-text"
+    >
+      <Search size={18} trigger="none" className="text-muted-foreground group-focus-within:text-brand" />
+      <AnimatedHeight>
+        <textarea
+          ref={inputRef}
+          rows={1}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onPaste={onPaste}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !value && !bulkModeHint) {
+              inputRef.current?.blur();
+            }
+            onKeyDown(e);
+          }}
+          placeholder={bulkModeHint ? "粘贴多个网址，换行或逗号分隔…" : undefined}
+          aria-label="搜索工具或粘贴网址"
+          className="block w-full min-w-0 resize-none bg-transparent p-0 font-sans text-[16px] sm:text-[15px] leading-[26px] text-foreground placeholder:text-muted-foreground focus:outline-none break-words [overflow-wrap:anywhere] overscroll-contain"
+        />
+      </AnimatedHeight>
 
-        {/* Conditional items sit on the free side of each cluster, so entering or
-            leaving never pushes a neighbour; the URL action always lands in the far-right corner. */}
-        <div className="flex h-8 items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <button
+      <div className="flex items-center gap-1.5">
+        {bulkActive && <span className="hidden lg:inline text-xs text-brand-ink">批量粘贴</span>}
+        {showImporting && (
+          <span
+            data-state={presenceState(pasteImporting)}
+            aria-label={pasteImporting ? "正在导入粘贴的网址" : undefined}
+            aria-hidden={!pasteImporting || undefined}
+            className="composer-presence origin-right inline-flex h-7 items-center gap-1 px-1.5 text-[12px] text-muted-foreground"
+          >
+            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+            <span className="hidden sm:inline">导入中</span>
+          </span>
+        )}
+
+        {!hasValue && !bulkActive && (
+          <kbd
+            aria-hidden="true"
+            className="composer-kbd hidden lg:inline-flex h-6 min-w-6 items-center justify-center rounded-[6px] border border-border px-1.5 font-mono text-[11px] text-muted-foreground"
+          >
+            /
+          </kbd>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            onToggleBulkMode();
+            requestAnimationFrame(() => inputRef.current?.focus());
+          }}
+          aria-pressed={bulkModeHint}
+          aria-label={bulkModeHint ? "退出批量粘贴" : "批量粘贴网址"}
+          title={bulkModeHint ? "退出批量粘贴" : "批量粘贴网址"}
+          className={cn(
+            "composer-icon-btn touch-hit flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] cursor-pointer",
+            bulkActive && "is-active"
+          )}
+        >
+          <Plus aria-hidden="true" trigger="none" className="composer-plus h-[17px] w-[17px] stroke-[2]" />
+        </button>
+
+        {showSend && singleUrl && (
+          <span
+            data-state={presenceState(Boolean(liveSingleUrl))}
+            inert={!liveSingleUrl}
+            className="composer-presence origin-right inline-flex"
+          >
+            <StateButton
+              variant="ghost"
+              busy={!singleUrl.existingToolId && singleSubmitting}
+              labelKey={singleUrl.existingToolId ? "saved" : isOnline ? "save" : "queue"}
               type="button"
-              onClick={() => {
-                onToggleBulkMode();
-                requestAnimationFrame(() => inputRef.current?.focus());
-              }}
-              aria-pressed={bulkModeHint}
-              aria-label={bulkModeHint ? "退出批量粘贴" : "批量粘贴网址"}
-              title={bulkModeHint ? "退出批量粘贴" : "批量粘贴网址"}
-              className={cn(
-                "composer-icon-btn touch-hit flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] cursor-pointer",
-                bulkActive && "is-active"
-              )}
+              onClick={onSingleUrlAction}
+              className="composer-send touch-hit inline-flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-medium whitespace-nowrap cursor-pointer disabled:cursor-default disabled:opacity-60"
             >
-              <Plus aria-hidden="true" className="composer-plus h-[17px] w-[17px] stroke-[2]" />
-            </button>
-
-            {showChip && (
-              <span
-                data-state={presenceState(bulkActive)}
-                aria-hidden={!bulkActive || undefined}
-                className="composer-presence origin-left inline-flex h-7 min-w-0 items-center truncate rounded-full bg-[var(--brand-soft)] px-2.5 text-[12px] text-[var(--brand-ink)]"
-              >
-                批量粘贴
-              </span>
-            )}
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5">
-            {showImporting && (
-              <span
-                data-state={presenceState(pasteImporting)}
-                aria-label={pasteImporting ? "正在导入粘贴的网址" : undefined}
-                aria-hidden={!pasteImporting || undefined}
-                className="composer-presence origin-right inline-flex h-7 items-center gap-1 px-1.5 text-[12px] text-muted-foreground"
-              >
-                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                导入中
-              </span>
-            )}
-
-            {!hasValue && (
-              <kbd
-                aria-hidden="true"
-                className="composer-kbd hidden sm:inline-flex h-6 min-w-6 items-center justify-center rounded-[6px] border border-border px-1.5 font-mono text-[11px] text-muted-foreground"
-              >
-                /
-              </kbd>
-            )}
-
-            {showSend && singleUrl && (
-              <span
-                data-state={presenceState(Boolean(liveSingleUrl))}
-                inert={!liveSingleUrl}
-                className="composer-presence origin-right inline-flex"
-              >
-                <StateButton
-                  variant="ghost"
-                  busy={!singleUrl.existingToolId && singleSubmitting}
-                  labelKey={singleUrl.existingToolId ? "saved" : isOnline ? "save" : "queue"}
-                  type="button"
-                  onClick={onSingleUrlAction}
-                  className="composer-send touch-hit inline-flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-[12.5px] font-medium whitespace-nowrap cursor-pointer disabled:cursor-default disabled:opacity-60"
-                >
-                  {singleUrl.existingToolId ? (
-                    <>
-                      打开卡片
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                      {isOnline ? "收藏" : "暂存"}
-                    </>
-                  )}
-                </StateButton>
-              </span>
-            )}
-
-          </div>
-        </div>
+              {singleUrl.existingToolId ? (
+                <>
+                  打开卡片
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isOnline ? "收藏" : "暂存"}
+                </>
+              )}
+            </StateButton>
+          </span>
+        )}
       </div>
     </div>
   );
