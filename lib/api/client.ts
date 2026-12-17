@@ -693,6 +693,9 @@ export function normalizeToolDetail(raw: unknown): ToolDetail {
     description:
       asString(detailObj.description ?? r.description ?? r.overview) ?? base.summary,
     communityDetail,
+    gistFiles: Array.isArray(r.gistFiles) ? r.gistFiles.filter(file =>
+      typeof file?.filename === "string" && typeof file.content === "string"
+    ) : undefined,
     promptText: asString(detailObj.promptText ?? r.promptText),
     mechanism: asString(r.mechanism ?? detailObj.mechanism ?? r.architecture),
     roadmap: roadmap && roadmap.length > 0 ? roadmap : null,

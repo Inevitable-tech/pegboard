@@ -1,4 +1,5 @@
 import { FREE_TOOL_SAVE_LIMIT, FUNDED_TOOL_SAVE_LIMIT } from "../../../lib/library-limits";
+import { gistId } from "../../../lib/gist";
 import { xPostId } from "../../../lib/x-post";
 import { huggingFaceModel } from "../../../lib/hugging-face";
 import {
@@ -22,7 +23,8 @@ export function POST(req: Request) {
     const who = account.id;
     const u = canonical((await payload(req)).url);
     const post = xPostId(u.hostname, u.pathname);
-    const name = post ? "X 帖子" : huggingFaceModel(u.hostname, u.pathname) ?? (u.hostname === "github.com" ? u.pathname.slice(1) : u.hostname);
+    const gist = gistId(u.href);
+    const name = gist ? "GitHub Gist" : post ? "X 帖子" : huggingFaceModel(u.hostname, u.pathname) ?? (u.hostname === "github.com" ? u.pathname.slice(1) : u.hostname);
     const funded = fundedAccount(account.email);
     const { id, created } = await write(who, async (sql) => {
       await sql`SELECT pg_advisory_xact_lock(hashtextextended(${u.href},0))`;
@@ -38,12 +40,12 @@ export function POST(req: Request) {
       await sql`INSERT INTO product_aliases(url,product_id) VALUES(${u.href},${p.id}) ON CONFLICT DO NOTHING`;
       const saved =
         await sql`INSERT INTO library(owner,product_id,funded) VALUES(${who},${p.id},${funded}) ON CONFLICT DO NOTHING RETURNING product_id`;
-      const jobs = post ? ["metadata"] : ["metadata", "feedback", "monitor"];
+      const jobs = post || gist ? ["metadata"] : ["metadata", "feedback", "monitor"];
       if (funded) await sql`INSERT INTO jobs(product_id,kind) SELECT ${p.id},k FROM unnest(${jobs}::text[]) k ON CONFLICT DO NOTHING`;
       if (saved.length) {
         const [count] = await sql`SELECT count(*)::int AS n FROM library WHERE owner=${who}`;
         if (count.n > (funded ? FUNDED_TOOL_SAVE_LIMIT : FREE_TOOL_SAVE_LIMIT)) throw new Fault(429, "收藏已达上限，请先移除一个工具");
-        if (funded && !post) await wakeMonitor(sql, p.id);
+        if (funded && !post && !gist) await wakeMonitor(sql, p.id);
       }
       return { id: p.id, created: saved.length > 0 };
     });
