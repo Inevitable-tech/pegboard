@@ -7,7 +7,7 @@ import { huggingFaceCover, huggingFaceModel } from "../hugging-face.ts";
 import type { TransactionSql } from "postgres";
 import { canonical, db } from "./base";
 
-import { research, reviewPosts, useWorkflow } from "./research-workflow";
+import { generatePromptTitle, research, reviewPosts, useWorkflow } from "./research-workflow";
 import { getDomain } from "tldts";
 import { repository, githubThreads, organizationIssues, originalDevPost, affiliatedReporter } from "./community";
 import { brief, briefSummary, modelCardInstructions, productBriefSource, productEvidence, productEvidenceLimit, retainProductBrief, review, reviewSummary, selectProductBrief } from "./enrichment";
@@ -141,7 +141,9 @@ export async function metadata(p: Product, lease: string) {
   const url = new URL(p.url);
   const post = xPostId(url.hostname, url.pathname);
   if (post) {
-    const { name, detail } = await readXPost(post);
+    const { name, detail: source } = await readXPost(post);
+    const promptTitle = await generatePromptTitle(source.promptText).catch(() => null);
+    const detail = promptTitle ? { ...source, promptTitle } : source;
     const sql = db();
     await sql`UPDATE products SET name=${name},detail=${sql.json(detail)} WHERE id=${p.id} AND
       EXISTS(SELECT 1 FROM jobs WHERE product_id=${p.id} AND kind='metadata' AND lease=${lease})`;
