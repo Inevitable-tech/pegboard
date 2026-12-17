@@ -5,7 +5,6 @@ import { ExternalLink, Search, X } from "lucide-react";
 import { BayerDitherStrip, DitherPlateArt } from "@/components/dither-primitives";
 import { DitherRule, PixelEmptyShelf } from "@/components/pixel-art";
 import { ToolBanner } from "@/components/tool-banner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export interface SharedLibraryTool {
@@ -55,31 +54,25 @@ export function SharedLibraryView({ tools }: { tools: SharedLibraryTool[] }) {
 
         <div className="flex min-w-0 flex-col justify-between gap-4 p-4 sm:p-6 lg:px-8 lg:py-7">
           <div className="space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="brand" className="font-mono text-[10.5px]">
-                公开工具库
-              </Badge>
-              <span className="font-mono text-[11.5px] tabular-nums text-muted-foreground">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h1
+                id="shared-library-title"
+                className="font-editorial text-[26px] sm:text-[34px] font-medium leading-[1.06] tracking-[-0.025em] text-foreground"
+              >
+                分享的工具库
+              </h1>
+              <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
                 {trimmed
                   ? `匹配 ${filteredTools.length} / ${tools.length} 个工具`
                   : `共 ${tools.length} 个工具`}
               </span>
             </div>
-            <h1
-              id="shared-library-title"
-              className="font-editorial text-[26px] sm:text-[34px] font-medium leading-[1.06] tracking-[-0.025em] text-foreground"
-            >
-              分享的工具库
-            </h1>
             <BayerDitherStrip
               cols={52}
               rows={3}
               direction="ltr"
               className="h-[5px] max-w-[300px]"
             />
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
-              公开只读合集，随分享者的工具库自动同步更新。
-            </p>
           </div>
 
           {tools.length > 0 && (

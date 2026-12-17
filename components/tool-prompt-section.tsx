@@ -285,15 +285,7 @@ export function ToolPromptSection({
       <FieldSectionHeader
         id="section-prompt-editor"
         title="提示词"
-        badge={
-          isDirty ? (
-            <Badge variant="brand">未保存</Badge>
-          ) : basePrompt.version > 0 ? (
-            <Badge variant="outline" className="font-mono">
-              已保存
-            </Badge>
-          ) : null
-        }
+        badge={isDirty ? <Badge variant="brand">未保存</Badge> : null}
         meta={
           <div className="flex flex-wrap items-center gap-2.5">
             {!isOnline && (

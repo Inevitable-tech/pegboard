@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Activity, ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { FieldSectionHeader } from "@/components/dither-primitives";
 import { Badge } from "@/components/ui/badge";
 import {
   buildTrafficChartModel,
@@ -137,28 +138,26 @@ export function ToolTrafficSection({ traffic, now }: ToolTrafficSectionProps) {
   return (
     <section
       aria-labelledby="section-traffic"
-      className="field-plate @container rounded-[16px] p-4 sm:p-6 space-y-4"
+      className="field-plate @container rounded-[11px] p-4 sm:p-6 space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Activity aria-hidden="true" className="size-[17px] text-[var(--brand)]" />
-          <h2 id="section-traffic" className="text-[14px] font-semibold text-foreground">
-            网站访问量
-          </h2>
-          {model.isStale && <Badge variant="warning">数据滞后</Badge>}
-        </div>
-        {traffic && (
-          <p className="break-all font-mono text-[11.5px] text-muted-foreground">
-            {traffic.domain} 全站 · 月度预估
-          </p>
-        )}
-      </div>
+      <FieldSectionHeader
+        id="section-traffic"
+        title="网站访问量"
+        badge={model.isStale ? <Badge variant="warning">数据滞后</Badge> : undefined}
+        meta={
+          traffic ? (
+            <span className="break-all font-mono">
+              {traffic.domain} 全站 · 月度预估
+            </span>
+          ) : undefined
+        }
+      />
 
       {model.status === "empty" ? (
         <p className="text-[12.5px] leading-relaxed text-muted-foreground">
           {traffic
-            ? `尚无早于 ${model.currentUtcMonth}（UTC）的完整月份预估数据。`
-            : "仅对独立主域名的官网按月采集全站访问预估；当前暂无可用月度数据。"}
+            ? `尚无早于 ${model.currentUtcMonth} 的完整月份预估数据。`
+            : "当前暂无可用月度访问量数据。"}
         </p>
       ) : (
         <div className="space-y-3">
@@ -197,9 +196,8 @@ export function ToolTrafficSection({ traffic, now }: ToolTrafficSectionProps) {
                   </div>
                 )}
                 <p className="font-mono text-[11.5px] text-muted-foreground">
-                  {activeSlot.month ? `${activeSlot.month} (UTC)` : "缺失月份"}
+                  {activeSlot.month ?? "缺失月份"}
                   {activeSlot.isLatest && " · 最新完整月"}
-                  {activeSlot.missing && " · 未插值"}
                 </p>
               </div>
             )}
@@ -222,7 +220,7 @@ export function ToolTrafficSection({ traffic, now }: ToolTrafficSectionProps) {
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
               {model.status === "single" && <span>仅 1 个完整月份</span>}
               {model.missingCount > 0 && (
-                <span>{model.missingCount} 个月缺失，未插值</span>
+                <span>{model.missingCount} 个月暂无数据</span>
               )}
               {model.isStale && model.latestSlot?.month && (
                 <span className="text-[var(--warning)]">
@@ -272,7 +270,7 @@ export function ToolTrafficSection({ traffic, now }: ToolTrafficSectionProps) {
         <div className="space-y-1.5 border-t border-border/70 pt-3">
           {showSnapshotMonth && (
             <div className="font-mono text-[11px] text-muted-foreground tabular-nums">
-              互动快照 · {traffic.snapshotMonth} (UTC)
+              互动快照 · {traffic.snapshotMonth}
             </div>
           )}
           <dl
@@ -306,7 +304,7 @@ export function ToolTrafficSection({ traffic, now }: ToolTrafficSectionProps) {
       {/* Source Provenance */}
       {traffic && (
         <p className="text-[11.5px] leading-relaxed text-muted-foreground">
-          来源：Similarweb（AnyAPI / Monid）· 采集于 {traffic.sampledAt.slice(0, 10)} · 按 UTC 完整月份估算。
+          来源：Similarweb · 采集于 {traffic.sampledAt.slice(0, 10)} · 按自然月估算。
         </p>
       )}
     </section>

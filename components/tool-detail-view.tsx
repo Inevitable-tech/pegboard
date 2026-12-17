@@ -882,10 +882,8 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
                         >
                           <span
                             aria-hidden="true"
-                            className="font-mono text-[11px] leading-[1.85] text-[var(--brand)] shrink-0 tabular-nums"
-                          >
-                            {String(idx + 1).padStart(2, "0")}
-                          </span>
+                            className="mt-[8px] h-1 w-1 shrink-0 rounded-full bg-foreground/40"
+                          />
                           <span>{uc}</span>
                         </li>
                       ))}
@@ -945,7 +943,7 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
           <dl className="divide-y divide-border/70">
             {detail.mechanism && (
               <div className="py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[96px_1fr] sm:gap-4 space-y-1 sm:space-y-0">
-                <dt className="font-mono text-[11.5px] leading-[1.7] text-muted-foreground">
+                <dt className="text-[12px] font-medium leading-[1.7] text-muted-foreground">
                   核心机制
                 </dt>
                 <dd className="text-[13px] leading-[1.65] text-foreground/90">
@@ -956,7 +954,7 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
 
             {detail.roadmap && detail.roadmap.length > 0 && (
               <div className="py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[96px_1fr] sm:gap-4 space-y-1.5 sm:space-y-0">
-                <dt className="font-mono text-[11.5px] leading-[1.7] text-muted-foreground">
+                <dt className="text-[12px] font-medium leading-[1.7] text-muted-foreground">
                   路线图
                 </dt>
                 <dd>
@@ -998,7 +996,7 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
 
             {detail.maker && (
               <div className="py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[96px_1fr] sm:gap-4 space-y-1 sm:space-y-0">
-                <dt className="font-mono text-[11.5px] leading-[1.7] text-muted-foreground">
+                <dt className="text-[12px] font-medium leading-[1.7] text-muted-foreground">
                   团队
                 </dt>
                 <dd className="space-y-0.5">
@@ -1028,7 +1026,7 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
 
             {detail.pricing && (
               <div className="py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[96px_1fr] sm:gap-4 space-y-1 sm:space-y-0">
-                <dt className="font-mono text-[11.5px] leading-[1.7] text-muted-foreground">
+                <dt className="text-[12px] font-medium leading-[1.7] text-muted-foreground">
                   定价
                 </dt>
                 <dd className="space-y-0.5">
@@ -1089,9 +1087,6 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
             <div className="min-w-0">
               <span className="font-editorial text-[16px] font-medium text-foreground">
                 个人笔记
-              </span>
-              <span className="ml-2 text-[12px] text-muted-foreground">
-                可选记录使用备注
               </span>
             </div>
             <Button

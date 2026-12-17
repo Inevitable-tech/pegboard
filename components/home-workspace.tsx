@@ -20,7 +20,6 @@ import { ImportToast, type ImportToastData } from "@/components/import-toast";
 import { LibraryShareDialog } from "@/components/library-share-dialog";
 import { PillSearchBar, type InventoryScope } from "@/components/pill-search-bar";
 import { PixelEmptyShelf } from "@/components/pixel-art";
-import { BayerDitherStrip, DitherPlateArt } from "@/components/dither-primitives";
 import { useToolbox } from "@/components/providers/toolbox-provider";
 import { ToolCard, ToolGridLoading } from "@/components/tool-card";
 import { Badge } from "@/components/ui/badge";
@@ -1014,39 +1013,21 @@ export function HomeWorkspace() {
   return (
     <div className="space-y-5">
       <div>
-      {/* Library title plate — same plate / editorial title / primary action as the sign-in page */}
+      {/* Library header & composer */}
       <section
         aria-labelledby="library-title"
-        className="field-plate overflow-hidden rounded-[12px] lg:grid lg:grid-cols-[minmax(0,248px)_minmax(0,1fr)]"
+        className="field-plate overflow-hidden rounded-[12px]"
       >
-        <DitherPlateArt
-          seed="toolbox-library"
-          cols={112}
-          rows={14}
-          framed={false}
-          className="h-[52px] sm:h-[64px] w-full border-b border-border lg:hidden"
-        />
-        <div className="relative hidden lg:block border-r border-border">
-          <DitherPlateArt seed="toolbox-library" className="absolute inset-0 h-full w-full" />
-        </div>
-        <div className="flex min-w-0 flex-col gap-3.5 p-4 sm:gap-4 sm:p-6 lg:px-8 lg:py-7">
-          <div className="flex items-center justify-between gap-3 sm:items-start">
-            <div className="min-w-0 flex-1 space-y-2.5">
-              <h1
-                id="library-title"
-                className="font-editorial text-[24px] sm:text-[34px] font-medium leading-[1.06] tracking-[-0.025em] text-foreground"
-              >
-                工具库
-              </h1>
-              <BayerDitherStrip
-                cols={52}
-                rows={3}
-                direction="ltr"
-                className="hidden h-[5px] max-w-[300px] sm:block"
-              />
-            </div>
+        <div className="flex min-w-0 flex-col gap-3.5 p-4 sm:gap-4 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h1
+              id="library-title"
+              className="font-editorial text-[24px] sm:text-[28px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground"
+            >
+              工具库
+            </h1>
             {user && (
-              <div className="shrink-0 sm:pt-1">
+              <div className="shrink-0">
                 <LibraryShareDialog
                   key={user.id + ":" + accountEpoch}
                   userId={user.id}

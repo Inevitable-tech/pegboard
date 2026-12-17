@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { Drawer } from "@base-ui/react/drawer";
 import { BayerDitherStrip } from "@/components/dither-primitives";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StateButton } from "@/components/ui/state-button";
 import {
@@ -218,20 +217,17 @@ export function ToolShareSheet({
         </Drawer.Close>
 
         <div className="flex flex-col space-y-1.5 pr-7 text-left">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="brand" className="font-mono text-[10.5px]">
-              公开只读链接
-            </Badge>
-            <span className="truncate font-mono text-[11.5px] text-muted-foreground">
-              {toolDomain}
-            </span>
-          </div>
           <Drawer.Title className="font-editorial text-[20px] font-medium leading-snug tracking-[-0.02em] text-foreground break-words">
             分享「{toolName}」
           </Drawer.Title>
           <Drawer.Description className="text-[12.5px] leading-relaxed text-muted-foreground">
             访客无需登录即可查看，并可收藏到自己的 Pegboard。
           </Drawer.Description>
+          {toolDomain && (
+            <span className="truncate font-mono text-[11.5px] text-muted-foreground">
+              {toolDomain}
+            </span>
+          )}
         </div>
 
         <BayerDitherStrip cols={56} rows={2} direction="ltr" className="h-[3px]" />
