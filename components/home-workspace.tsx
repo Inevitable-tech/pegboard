@@ -1,5 +1,13 @@
 "use client";
 
+import GeneralIcon from "kubai-icons-react/line/icons/grid";
+import DesignIcon from "kubai-icons-react/line/icons/palette";
+import CodingIcon from "kubai-icons-react/line/icons/code";
+import WritingIcon from "kubai-icons-react/line/icons/pencil-line";
+import ResearchIcon from "kubai-icons-react/line/icons/book-open";
+import ImageIcon from "kubai-icons-react/line/icons/image";
+import VideoIcon from "kubai-icons-react/line/icons/film";
+import X from "kubai-icons-react/line/icons/x";
 import * as React from "react";
 import { AnimatedHeight } from "@/components/ui/animated-height";
 import { StateButton } from "@/components/ui/state-button";
@@ -14,7 +22,6 @@ import {
   RefreshCw,
   RotateCcw,
   Trash2,
-  X,
 } from "lucide-react";
 import { ImportToast, type ImportToastData } from "@/components/import-toast";
 import { LibraryShareDialog } from "@/components/library-share-dialog";
@@ -67,6 +74,16 @@ import { VirtuosoGrid } from "react-virtuoso";
 
 import { trafficScore, trafficSortLabels, type TrafficSort } from "@/lib/traffic";
 
+
+const categoryIcons = {
+  general: GeneralIcon,
+  design: DesignIcon,
+  coding: CodingIcon,
+  writing: WritingIcon,
+  research: ResearchIcon,
+  image: ImageIcon,
+  video: VideoIcon,
+} as const;
 
 interface BulkItemRuntimeState {
   status: "idle" | "submitting" | "done" | "offline" | "error";
@@ -1019,13 +1036,34 @@ export function HomeWorkspace() {
         className="field-plate overflow-hidden rounded-[12px]"
       >
         <div className="flex min-w-0 flex-col gap-3.5 p-4 sm:gap-4 sm:p-6">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 md:flex-nowrap md:gap-5">
             <h1
               id="library-title"
-              className="font-editorial text-[24px] sm:text-[28px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground"
+              className="shrink-0 font-editorial text-[24px] sm:text-[28px] font-medium leading-[1.08] tracking-[-0.025em] text-foreground"
             >
               工具库
             </h1>
+            <div className="order-last min-w-0 basis-full md:order-none md:flex-1">
+              <PillSearchBar
+                inputRef={inputRef}
+                value={homeQuery}
+                onChange={(value) => {
+                  setSingleFeedback(null);
+                  // Typing means the user moved on from a pending inline paste offer
+                  if (pasteSurface === "inline" && clipboardText && !importToast) setClipboardText(null);
+                  setHomeQuery(value);
+                }}
+                onKeyDown={handleInputKeyDown}
+                onPaste={handleInputPaste}
+                analysis={analysis}
+                bulkModeHint={bulkModeHint}
+                onToggleBulkMode={() => setBulkModeHint((prev) => !prev)}
+                onSingleUrlAction={handleAddSingleUrl}
+                singleSubmitting={singleSubmitting}
+                pasteImporting={pasteImporting}
+                isOnline={isOnline}
+              />
+            </div>
             {user && (
               <div className="shrink-0">
                 <LibraryShareDialog
@@ -1037,39 +1075,19 @@ export function HomeWorkspace() {
               </div>
             )}
           </div>
-          {/* Composer search + Single/Bulk URL Import */}
           <div className="space-y-3.5 [&>*]:mx-0">
-        <PillSearchBar
-          inputRef={inputRef}
-          value={homeQuery}
-          onChange={(value) => {
-            setSingleFeedback(null);
-            // Typing means the user moved on from a pending inline paste offer
-            if (pasteSurface === "inline" && clipboardText && !importToast) setClipboardText(null);
-            setHomeQuery(value);
-          }}
-          onKeyDown={handleInputKeyDown}
-          onPaste={handleInputPaste}
-          analysis={analysis}
-          bulkModeHint={bulkModeHint}
-          onToggleBulkMode={() => setBulkModeHint((prev) => !prev)}
-          onSingleUrlAction={handleAddSingleUrl}
-          singleSubmitting={singleSubmitting}
-          pasteImporting={pasteImporting}
-          isOnline={isOnline}
-        />
-
         {/* Prompt category discovery & quick filters */}
         {!urlEntry && (
           <div
             role="group"
             aria-label="提示词分类筛选"
-            className="flex max-w-[740px] flex-wrap items-center gap-1.5"
+            className="flex flex-wrap items-center gap-1.5"
           >
             <span className="mr-0.5 text-[11.5px] font-medium text-muted-foreground">
               提示词分类
             </span>
             {PROMPT_CATEGORIES.map((cat) => {
+              const Icon = categoryIcons[cat.id];
               const active = promptCategory === cat.id;
               const count = promptCategoryCounts[cat.id] ?? 0;
               return (
@@ -1084,19 +1102,13 @@ export function HomeWorkspace() {
                     }
                   }}
                   className={cn(
-                    "touch-hit inline-flex items-center gap-1 rounded-[6px] border px-2 py-0.5 text-[11.5px] font-medium transition-colors cursor-pointer",
+                    "touch-hit inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-1 text-[12px] font-medium transition-colors cursor-pointer",
                     active
                       ? "border-[var(--brand-border)] bg-[var(--brand-soft)] text-[var(--brand-ink)]"
                       : "border-border/80 bg-[var(--surface-tint)] text-muted-foreground hover:border-foreground/35 hover:text-foreground"
                   )}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "h-1.5 w-1.5 rounded-[1px] shrink-0 transition-colors",
-                      active ? "bg-[var(--brand)]" : "bg-transparent"
-                    )}
-                  />
+                  <Icon size={14} trigger="parent" />
                   <span>{cat.label}</span>
                   {count > 0 && (
                     <span

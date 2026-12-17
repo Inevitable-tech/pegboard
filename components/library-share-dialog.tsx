@@ -1,5 +1,6 @@
 "use client";
 
+import Share2 from "kubai-icons-react/line/icons/share-2";
 import * as React from "react";
 import { AnimatedHeight } from "@/components/ui/animated-height";
 import {
@@ -11,7 +12,6 @@ import {
   Loader2,
   Lock,
   RefreshCw,
-  Share2,
   X,
 } from "lucide-react";
 import { Drawer } from "@base-ui/react/drawer";
@@ -212,11 +212,10 @@ export function LibraryShareDialog({
         render={
           <Button
             type="button"
-            variant="outline"
-            size="sm"
+            variant="brand"
             disabled={!isOnline}
             title={!isOnline ? "离线模式无法管理分享链接" : "分享整个工具库"}
-            className="touch-hit"
+            className="touch-hit h-9 md:h-11 md:px-4 md:rounded-[10px]"
           />
         }
       >

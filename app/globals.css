@@ -235,7 +235,7 @@
   image-rendering: pixelated;
 }
 
-/* Composer search — one calm surface, input on top, quiet action row below */
+/* Library search */
 .search-composer {
   background-color: var(--card, #ffffff);
   border: 1px solid #d9e0ea;
@@ -253,12 +253,9 @@
   }
 }
 
-/* Focus: a quiet lift (slightly darker edge, deeper shadow), no glow ring */
 .search-composer:focus-within {
-  border-color: #b4c1d4;
-  box-shadow:
-    0 12px 32px -16px rgba(15, 23, 38, 0.26),
-    0 1px 2px rgba(15, 23, 38, 0.06);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
 }
 
 .search-composer textarea:focus-visible {
