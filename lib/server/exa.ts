@@ -1,5 +1,7 @@
 import { logger } from "@sentry/nextjs";
 import { xPostId } from "../x-post";
+import { gistId } from "../gist";
+import { readGist } from "./gist";
 import { readXPost } from "./x-post";
 import { githubReadmeCover } from "./github-readme";
 import { githubCover, githubRepo } from "../github-repo";
@@ -140,6 +142,14 @@ export async function readProductBrief(p: Pick<Product, "url" | "name">) {
 export async function metadata(p: Product, lease: string) {
   const url = new URL(p.url);
   const post = xPostId(url.hostname, url.pathname);
+  const gist = gistId(p.url);
+  if (gist) {
+    const { name, detail } = await readGist(gist);
+    const sql = db();
+    await sql`UPDATE products SET name=${name},detail=${sql.json(detail)} WHERE id=${p.id} AND
+      EXISTS(SELECT 1 FROM jobs WHERE product_id=${p.id} AND kind='metadata' AND lease=${lease})`;
+    return;
+  }
   if (post) {
     const { name, detail: source } = await readXPost(post);
     const promptTitle = await generatePromptTitle(source.promptText).catch(() => null);
@@ -544,6 +554,7 @@ export async function queueMissingWebsiteCover() {
     WHERE NULLIF(btrim(p.detail->>'bannerUrl'), '') IS NULL
       AND p.detail->>'promptText' IS NULL
       AND p.url NOT LIKE 'https://x.com/i/status/%'
+      AND p.domain <> 'gist.github.com'
       AND (${productScope}::uuid IS NULL OR p.id=${productScope}::uuid)
       AND EXISTS (SELECT 1 FROM library l WHERE l.product_id=p.id AND l.funded)
       AND NOT EXISTS (SELECT 1 FROM jobs j WHERE j.product_id=p.id AND j.kind='screenshot')
@@ -571,17 +582,17 @@ export async function processJob() {
     >`SELECT id,url,name,domain,monitor_id,detail->>'githubUrl' AS repo_url FROM products WHERE id=${job.product_id}`;
     // Keep query values and private sharing paths out of all provider requests.
     const url = new URL(p.url);
-    const post = xPostId(url.hostname, url.pathname);
+    const metadataOnly = Boolean(xPostId(url.hostname, url.pathname) || gistId(p.url));
     const publicTarget = isPublicTarget(p.url);
     if (job.kind === "monitor") {
       await sql.begin(async tx => {
         await tx`SELECT pg_advisory_xact_lock(hashtextextended(${p.id},1))`;
         const [current] = await tx<Product[]>`SELECT id,url,name,domain,monitor_id FROM products WHERE id=${p.id} AND EXISTS(SELECT 1 FROM jobs WHERE lease=${job.lease})`;
-        if (current && (!post || current.monitor_id)) await monitor(tx, current, !post && job.attempts > 1, publicTarget && !post);
+        if (current && (!metadataOnly || current.monitor_id)) await monitor(tx, current, !metadataOnly && job.attempts > 1, publicTarget && !metadataOnly);
       });
     }
     else if (job.kind === "screenshot") {
-      if (captureConfig && publicTarget && !post && !githubRepo(p.url)) {
+      if (captureConfig && publicTarget && !metadataOnly && !githubRepo(p.url)) {
         const jpeg = await captureWebsite(p.url, captureConfig);
         if (jpeg) {
           await sql`INSERT INTO website_covers (product_id,jpeg)
@@ -592,10 +603,10 @@ export async function processJob() {
         }
       }
     }
-    else if (!publicTarget && !post) throw Error("Private URL excluded from enrichment");
+    else if (!publicTarget && !metadataOnly) throw Error("Private URL excluded from enrichment");
     else if (job.kind === "metadata") await metadata(p, job.lease);
-    else if (!post) await feedback(p, job.lease);
-    await sql`UPDATE jobs SET attempts=0,lease=null,last_error=null,due=CASE WHEN reconcile_requested THEN now() WHEN ${Boolean(post)} OR ${job.kind} IN ('feedback', 'screenshot') THEN 'infinity'::timestamptz ELSE now()+${job.kind === "monitor" ? "1 day" : "7 days"}::interval END WHERE lease=${job.lease}`;
+    else if (!metadataOnly) await feedback(p, job.lease);
+    await sql`UPDATE jobs SET attempts=0,lease=null,last_error=null,due=CASE WHEN reconcile_requested THEN now() WHEN ${metadataOnly} OR ${job.kind} IN ('feedback', 'screenshot') THEN 'infinity'::timestamptz ELSE now()+${job.kind === "monitor" ? "1 day" : "7 days"}::interval END WHERE lease=${job.lease}`;
   } catch (e) {
     logger.warn("Toolbox job will retry", {
       kind: job.kind,

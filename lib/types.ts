@@ -141,6 +141,7 @@ export interface ToolSummary {
 }
 
 export interface ToolDetail extends ToolSummary {
+  gistFiles?: { filename: string; content: string }[];
   promptText?: string | null;
   description?: string | null;
   communityDetail: CommunitySummary;

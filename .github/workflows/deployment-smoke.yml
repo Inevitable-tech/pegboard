@@ -9,7 +9,7 @@ jobs:
   smoke:
     name: Verify production routes
     if: >-
-      github.repository == 'Inevitable-tech/toolbox' &&
+      github.repository == 'Inevitable-tech/pegboard' &&
       github.event.deployment.environment == 'toolbox / production' &&
       github.event.deployment.creator.login == 'railway-app[bot]' &&
       (github.event.deployment_status.state == 'in_progress' ||

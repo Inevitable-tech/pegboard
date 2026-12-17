@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -54,6 +55,7 @@ import {
   SITE_PREVIEW_VALUE,
   previewableSiteUrl,
 } from "@/lib/link-preview";
+import { gistId } from "@/lib/gist";
 import { xPostId } from "@/lib/x-post";
 import { buildTrafficChartModel, latestMonthlyVisits, trafficLabel } from "@/lib/traffic";
 import type { ProductEvent, SavedPrompt, ToolDetail, ToolNote, ToolSummary } from "@/lib/types";
@@ -447,8 +449,9 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
     }
   }
 
+  const isGist = Boolean(detail && gistId(detail.canonicalUrl));
   const sitePreviewUrl =
-    typeof window === "undefined"
+    isGist || typeof window === "undefined"
       ? null
       : previewableSiteUrl(detail?.links.website, window.location.origin);
 
@@ -528,7 +531,7 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
             onClick: openSitePreview,
             ref: websiteLinkRef,
           }
-        : { label: "官网", href: detail.links.website }
+        : { label: isGist ? "Gist 原文" : "官网", href: detail.links.website }
     );
   }
   if (detail.links.github) {
@@ -541,7 +544,7 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
     verifiedLinks.push({ label: isPrompt ? "X 原帖" : "X", href: detail.links.x });
   }
 
-  const hasOverviewBody = !isPrompt && Boolean(
+  const hasOverviewBody = !isGist && !isPrompt && Boolean(
     detail.tagline ||
       detail.description ||
       detail.useCases.length > 0 ||
@@ -583,7 +586,7 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
   );
   const showTrafficSection = trafficModel.status !== "empty" || hasTrafficEngagement;
 
-  const canShare = Boolean(user && isOnline);
+  const canShare = Boolean(user && isOnline && !isGist);
   const canWriteNote = Boolean(user && (hasFullDetail || isOnline));
   const showSitePreview = Boolean(sitePreviewRequested && sitePreviewLayout && sitePreviewUrl);
 
@@ -841,6 +844,23 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
             onSaved={handlePromptSaved}
           />
         )}
+
+        {detail.gistFiles?.map(file => (
+          <section key={file.filename} className="space-y-3 border-t border-border px-5 py-5 sm:px-6">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="break-all font-mono text-sm">{file.filename}</h3>
+              <Button variant="outline" size="sm" onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(file.content);
+                  toast.success("已复制");
+                } catch {
+                  toast.error("复制失败，请选中文本后复制。");
+                }
+              }}>复制原文</Button>
+            </div>
+            <pre className="max-h-[60vh] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted p-4 text-[13px] leading-6">{file.content}</pre>
+          </section>
+        ))}
 
         {/* Structured Overview Body (Lead Description + Clean 2-Column UseCases & Features) */}
         {hasOverviewBody && (
@@ -1165,7 +1185,7 @@ export function ToolDetailView({ toolId }: { toolId: string }) {
       )}
 
       {/* Compact Sparse Status Footer — distinguishes pending vs missing without empty boxes */}
-      {!isPrompt && (pendingFooterItems.length > 0 || missingFooterItems.length > 0) && (
+      {!isGist && !isPrompt && (pendingFooterItems.length > 0 || missingFooterItems.length > 0) && (
         <footer
           aria-label="其余栏目状态"
           className="px-1 pt-0.5 space-y-1 text-[12px]"

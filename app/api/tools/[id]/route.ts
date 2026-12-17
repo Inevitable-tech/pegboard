@@ -8,13 +8,13 @@ export function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
     const who = await owner(req),
       { id } = await ctx.params,
       tool = await member(who, id);
-    const [[{ feedback }], entries, recent] = await Promise.all([
-      db()`SELECT feedback FROM products WHERE id=${id}`,
+    const [[{ feedback, gistFiles }], entries, recent] = await Promise.all([
+      db()`SELECT feedback,detail->'gistFiles' AS "gistFiles" FROM products WHERE id=${id}`,
       notes(who, id),
       feed(who, new URLSearchParams({ toolId: id })),
     ]);
     return json({
-      tool: { ...tool, community: feedback },
+      tool: { ...tool, gistFiles, community: feedback },
       notes: entries,
       ...recent,
     });
