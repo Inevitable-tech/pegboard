@@ -6,9 +6,10 @@ type Post = {
 };
 
 export async function readXPost(id: string) {
-  const key = process.env.TWITTERAPI_IO_KEY;
-  if (!key) throw Error("TWITTERAPI_IO_KEY missing");
-  const url = new URL("https://api.twitterapi.io/twitter/tweets");
+  const blipbirdKey = process.env.BLIPBIRD_API_KEY?.trim();
+  const key = blipbirdKey || process.env.TWITTERAPI_IO_KEY?.trim();
+  if (!key) throw Error("Set BLIPBIRD_API_KEY to import X posts");
+  const url = new URL("/twitter/tweets", blipbirdKey ? "https://api.blipbird.com" : "https://api.twitterapi.io");
   url.searchParams.set("tweet_ids", id);
   const response = await fetch(url, {
     headers: { "X-API-Key": key },
@@ -16,9 +17,12 @@ export async function readXPost(id: string) {
     signal: AbortSignal.timeout(8000),
     cache: "no-store",
   });
-  if (!response.ok) throw Error("TwitterAPI.io HTTP " + response.status);
-  const data: { tweets?: Post[]; status?: string } = await response.json();
-  if (data.status === "error") throw Error("TwitterAPI.io could not read the post");
+  if (!blipbirdKey && response.status === 410) throw Error("TwitterAPI.io retired. Set BLIPBIRD_API_KEY to import X posts");
+  if (!response.ok) throw Error("X post lookup HTTP " + response.status);
+  const data: { tweets?: Post[]; status?: string; error?: unknown } = await response.json();
+  if (data.error || data.status === "failed" || data.status === "error" || !Array.isArray(data.tweets)) {
+    throw Error("Could not read the X post");
+  }
   const post = data.tweets?.find(tweet => tweet.id === id);
   const text = post?.text?.trim();
   if (!text) throw Error("Public X post text unavailable");
