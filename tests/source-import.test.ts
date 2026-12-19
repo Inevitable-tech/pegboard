@@ -48,9 +48,12 @@ test("shared X and Twitter variants resolve to the same post without tracking pa
 });
 
 test("X import matches the exact post and preserves prompt formatting in detail", async (t) => {
+  const previousBlipbird = process.env.BLIPBIRD_API_KEY;
+  delete process.env.BLIPBIRD_API_KEY;
   const previousKey = process.env.TWITTERAPI_IO_KEY;
   process.env.TWITTERAPI_IO_KEY = "test-key";
   t.after(() => {
+    if (previousBlipbird !== undefined) process.env.BLIPBIRD_API_KEY = previousBlipbird;
     if (previousKey === undefined) delete process.env.TWITTERAPI_IO_KEY;
     else process.env.TWITTERAPI_IO_KEY = previousKey;
   });
@@ -107,4 +110,22 @@ test("X cards prefer an edited title over the generated title and preserve the p
   assert.equal(tool.prompt?.text, promptText);
   const prompt = { title: "我的布局检查", text: promptText, category: "coding", version: 1 };
   assert.equal(normalizeToolDetail({ ...source, prompt }).name, prompt.title);
+});
+
+test("X imports isolate the paid reader and never retry with a legacy key", async (t) => {
+  const previous = process.env;
+  process.env = { ...previous, TWITTERAPI_IO_KEY: "legacy", BLIPBIRD_API_KEY: " new " };
+  t.after(() => { process.env = previous; });
+  const fetchPost = t.mock.method(globalThis, "fetch", async (url: URL, init: RequestInit) => {
+    assert.equal(url.href, "https://api.blipbird.com/twitter/tweets?tweet_ids=7");
+    assert.equal(new Headers(init.headers).get("X-API-Key"), "new");
+    assert.equal(init.redirect, "error");
+    return Response.json({ tweets: [{ id: "8", text: "unrelated" }, { id: "7", text: "matched" }] });
+  });
+  assert.equal((await readXPost("7")).detail.promptText, "matched");
+  fetchPost.mock.mockImplementation(async () => Response.json({ status: "error", tweets: [] }));
+  await assert.rejects(readXPost("7"), /Could not read/);
+  fetchPost.mock.mockImplementation(async () => new Response(null, { status: 429 }));
+  await assert.rejects(readXPost("7"), /429/);
+  assert.equal(fetchPost.mock.callCount(), 3);
 });
