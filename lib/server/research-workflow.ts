@@ -47,6 +47,7 @@ export async function generatePromptTitle(post: string, model?: ConstructorParam
 const passage = z.string().max(650);
 const metadataDraft = z.object({
   url: z.string(),
+  physicalEvidence: passage.optional(),
   description: passage,
   features: z.array(passage),
   useCases: z.array(passage),
@@ -147,7 +148,7 @@ export async function research(
     inputSchema,
     outputSchema,
     execute: async ({ inputData }) => {
-      const response = await agent.generate(JSON.stringify({ task: kind, product: inputData.product, sources, fields: kind === "feedback" ? ["url","firsthand","benefit","drawback"] : ["url","description","features","useCases"], quoteInstruction: "Copy short exact clauses under 240 characters. For a bug report use the concrete symptom as both firsthand and drawback." }), {
+      const response = await agent.generate(JSON.stringify({ task: kind, product: inputData.product, sources, fields: kind === "feedback" ? ["url","firsthand","benefit","drawback"] : ["url","description","features","useCases","physicalEvidence"], quoteInstruction: "Copy short exact clauses under 240 characters. For a bug report use the concrete symptom as both firsthand and drawback." }), {
         maxSteps: sources.length + 2,
         modelSettings: { maxOutputTokens: 6500, maxRetries: 0 },
         abortSignal: AbortSignal.timeout(120_000),

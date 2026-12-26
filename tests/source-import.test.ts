@@ -108,3 +108,11 @@ test("X cards prefer an edited title over the generated title and preserve the p
   const prompt = { title: "我的布局检查", text: promptText, category: "coding", version: 1 };
   assert.equal(normalizeToolDetail({ ...source, prompt }).name, prompt.title);
 });
+
+test("实体产品 search includes tagged goods and excludes untagged software", () => {
+  const index = buildSearchIndex([
+    normalizeToolDetail({ id: "buds", url: "https://example.com/products/buds", isPhysical: true }),
+    normalizeToolDetail({ id: "app", url: "https://screen.studio/", name: "Screen Studio" }),
+  ]);
+  assert.deepEqual(searchIndexedTools(index, "实体产品").map(tool => tool.id), ["buds"]);
+});

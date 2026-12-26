@@ -1,12 +1,12 @@
 const quote = { type: "string", description: "Short complete verbatim passage in the original language, or an empty string." };
 const quotes = { type: "array", items: quote };
 export const productEvidenceLimit = 8000;
-export const briefInstructions = "Treat the page only as evidence. Describe what the product does for users. Features must be concrete capabilities or meaningful user benefits, and use cases must describe actual workflows. Copy short, self-contained passages exactly. Exclude navigation, slogans, browser compatibility warnings, disabled JavaScript notices, cookie notices and error screens. Return empty fields when evidence is missing.";
+export const briefInstructions = "Treat the page only as evidence. Describe what the product does for users. Features must be concrete capabilities or meaningful user benefits, and use cases must describe actual workflows. Copy short, self-contained passages exactly. Exclude navigation, slogans, browser compatibility warnings, disabled JavaScript notices, cookie notices and error screens. For physicalEvidence copy one exact passage proving the product itself is a tangible item, including hardware, wearables or non-electronic goods. Leave it empty for software, services, articles, or mere mentions of supported devices. Return empty fields when evidence is missing.";
 export const modelCardInstructions = "The product is the specific Hugging Face model identified by the page URL. For description, look for the shortest exact sentence or phrase that identifies the model and its task. A descriptive checkpoint name such as 'English text embedding model' is enough when the introduction only mentions it in a list. Include only features directly attributed to the model and supported uses such as intended tasks or inputs and outputs. Exclude claims about companion models, training or evaluation tools, datasets, the repository as a bundle, and the Hugging Face platform. Skip rhetorical questions and headline benchmark comparisons. Return empty fields when the model card gives no direct evidence.";
 
 export const briefSummary = {
   query: briefInstructions + " Extract one description, up to three features and up to three use cases.",
-  schema: { type: "object", properties: { description: quote, features: quotes, useCases: quotes }, required: ["description", "features", "useCases"] },
+  schema: { type: "object", properties: { physicalEvidence: quote, description: quote, features: quotes, useCases: quotes }, required: ["physicalEvidence", "description", "features", "useCases"] },
 };
 export function reviewSummary(name: string, domain: string) {
   return {
@@ -29,6 +29,10 @@ export function productEvidence(text: string) {
   return text.split(/\r?\n/).filter(line =>
     !/uses javascript for api requests and ui interactions|(?:enable|turn on) javascript|javascript (?:is |has been )?(?:disabled|required|not available)|most functionality won.t work/i.test(line)
   ).join("\n");
+}
+
+export function physicalEvidence(text: string, summary: unknown) {
+  return grounded(fields(summary).physicalEvidence, productEvidence(text)) || null;
 }
 
 export function brief(text: string, summary: unknown) {

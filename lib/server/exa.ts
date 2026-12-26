@@ -12,7 +12,7 @@ import { canonical, db } from "./base";
 import { generatePromptTitle, research, reviewPosts, useWorkflow } from "./research-workflow";
 import { getDomain } from "tldts";
 import { repository, githubThreads, organizationIssues, originalDevPost, affiliatedReporter } from "./community";
-import { brief, briefSummary, modelCardInstructions, productBriefSource, productEvidence, productEvidenceLimit, retainProductBrief, review, reviewSummary, selectProductBrief } from "./enrichment";
+import { brief, briefSummary, modelCardInstructions, physicalEvidence, productBriefSource, productEvidence, productEvidenceLimit, retainProductBrief, review, reviewSummary, selectProductBrief } from "./enrichment";
 import { releaseDetails, releaseSummary } from "./release-details";
 import { isPublicTarget } from "./public-target";
 import { captureWebsite, captureWorkerConfig } from "./website-capture";
@@ -135,8 +135,9 @@ export async function readProductBrief(p: Pick<Product, "url" | "name">) {
     const candidate = candidates.find(r => source && URL.parse(r.url)?.href === source.href);
     if (candidate) yield await extract(candidate);
   }
-  const productBrief = await selectProductBrief(await extract(page), findAlternates);
-  return { page, productBrief };
+  const extracted = await extract(page);
+  const productBrief = await selectProductBrief(extracted, findAlternates);
+  return { page, productBrief, evidence: physicalEvidence(extracted.text || "", extracted.summary) };
 }
 
 export async function metadata(p: Product, lease: string) {
@@ -160,7 +161,7 @@ export async function metadata(p: Product, lease: string) {
     return;
   }
   const repo = githubRepo(p.url);
-  const [{ page, productBrief, model }, readmeCover] = await Promise.all([
+  const [{ page, productBrief, model, evidence }, readmeCover] = await Promise.all([
     readProductBrief(p),
     repo ? githubReadmeCover(repo).catch(() => undefined) : undefined,
   ]);
@@ -206,7 +207,8 @@ export async function metadata(p: Product, lease: string) {
         ? (readmeCover === undefined ? current.detail?.bannerUrl : readmeCover) || githubCover(repo)
         : model ? huggingFaceCover(model) : current.detail?.bannerUrl,
     };
-    await sql`UPDATE products SET name=${name},detail=${sql.json(refreshed)} WHERE id=${p.id} AND
+    await sql`UPDATE products SET name=${name},detail=${sql.json(refreshed)},
+      physical_evidence=COALESCE(physical_evidence, ${repo || model ? null : evidence ?? null}) WHERE id=${p.id} AND
       EXISTS(SELECT 1 FROM jobs WHERE product_id=${p.id} AND kind='metadata' AND lease=${lease})`;
   });
 }

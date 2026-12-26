@@ -519,6 +519,7 @@ export function normalizeToolSummary(raw: unknown): ToolSummary {
   );
 
   return {
+    isPhysical: r.isPhysical === true,
     traffic: (r.traffic as ToolSummary["traffic"]) ?? null,
     id: String(r.id ?? canonicalUrl),
     prompt,

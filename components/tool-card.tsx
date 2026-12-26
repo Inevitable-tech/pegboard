@@ -161,6 +161,8 @@ export function ToolCard({
             <Badge variant="secondary" className="shrink-0">
               {promptCategoryLabel ? `${promptCategoryLabel}提示词` : "提示词"}
             </Badge>
+          ) : tool.isPhysical ? (
+            <Badge variant="secondary" className="shrink-0">实体产品</Badge>
           ) : showDomain ? (
             <span className="min-w-0 max-w-[45%] shrink truncate font-mono text-[11px] text-muted-foreground">
               {tool.domain}
