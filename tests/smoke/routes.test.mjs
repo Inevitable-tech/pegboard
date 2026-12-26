@@ -3,8 +3,6 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { after, before, test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { encode } from "next-auth/jwt";
-import postgres from "postgres";
 
 const deployedUrl = process.env.SMOKE_BASE_URL;
 const origin = new URL(deployedUrl || "http://127.0.0.1:3471").origin;
@@ -128,6 +126,7 @@ test("library share settings require an authenticated owner", async () => {
 test("one library share link follows saved tools until revoked", {
   skip: deployedUrl || !testDatabase ? "Requires a disposable migrated TEST_DATABASE_URL" : false,
 }, async () => {
+  const { encode } = await import("next-auth/jwt");
   const suffix = randomBytes(8).toString("hex");
   async function session(sub) {
     const token = await encode({ secret: testSecret, token: { sub, email: `${sub}@example.com` } });
@@ -208,6 +207,8 @@ test("one library share link follows saved tools until revoked", {
 test("X links queue one import and keep customized prompts private", {
   skip: deployedUrl || !testDatabase ? "Requires a disposable migrated TEST_DATABASE_URL" : false,
 }, async () => {
+  const { encode } = await import("next-auth/jwt");
+  const { default: postgres } = await import("postgres");
   const id = BigInt("0x" + randomBytes(7).toString("hex")).toString();
   async function session(sub, email) {
     const token = await encode({ secret: testSecret, token: { sub, email } });
