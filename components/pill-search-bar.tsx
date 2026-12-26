@@ -15,7 +15,7 @@ import {
 import type { InputAnalysis } from "@/lib/url-parser";
 import { cn } from "@/lib/utils";
 
-export type InventoryScope = "all" | "prompts" | "top-rated" | "failed";
+export type InventoryScope = "all" | "physical" | "prompts" | "top-rated" | "failed";
 
 interface PillSearchBarProps {
   inputRef: React.RefObject<HTMLTextAreaElement | null>;

@@ -109,6 +109,7 @@ export interface ToolSourceStatus {
 }
 
 export interface ToolSummary {
+  isPhysical?: boolean;
   prompt?: SavedPrompt | null;
   traffic?: import("./traffic").TrafficReport | null;
   id: string;

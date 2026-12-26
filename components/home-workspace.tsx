@@ -321,6 +321,7 @@ export function HomeWorkspace() {
   // Apply scope filter before indexing
   const scopedTools = React.useMemo(() => {
     if (scope === "failed") return tools.filter(t => t.enrichmentStatus === "failed");
+    if (scope === "physical") return tools.filter(t => t.isPhysical);
     if (scope === "prompts") return tools.filter(t => Boolean(t.prompt));
     if (scope === "top-rated") {
       return tools.filter(
@@ -1097,7 +1098,7 @@ export function HomeWorkspace() {
                   aria-pressed={active}
                   onClick={() => {
                     setPromptCategory((prev) => (prev === cat.id ? null : cat.id));
-                    if (scope === "top-rated" || scope === "failed") {
+                    if (scope !== "all" && scope !== "prompts") {
                       setScope("all");
                     }
                   }}
@@ -1473,12 +1474,13 @@ export function HomeWorkspace() {
             <div
               role="group"
               aria-label="工具筛选"
-              className="inline-flex items-center gap-0.5 rounded-[8px] border border-border bg-[var(--surface-well)]/85 p-0.5"
+              className="inline-flex flex-wrap items-center gap-0.5 rounded-[8px] border border-border bg-[var(--surface-well)]/85 p-0.5"
             >
               {(
                 [
                   { value: "all", label: "全部" },
                   { value: "prompts", label: "提示词" },
+                  { value: "physical", label: "实体产品" },
                   { value: "top-rated", label: "高口碑" },
                   { value: "failed", label: "补全失败" },
                 ] as const
@@ -1611,14 +1613,14 @@ export function HomeWorkspace() {
                     ? `在「${activeCategoryLabel}提示词」中未找到「${homeQuery}」`
                     : scope === "all"
                       ? `未找到「${homeQuery}」`
-                      : `在「${scope === "prompts" ? "提示词" : scope === "failed" ? "补全失败" : "高口碑"}」中未找到「${homeQuery}」`
+                      : `在「${scope === "physical" ? "实体产品" : scope === "prompts" ? "提示词" : scope === "failed" ? "补全失败" : "高口碑"}」中未找到「${homeQuery}」`
                   : activeCategoryLabel
                     ? `暂无「${activeCategoryLabel}」分类的提示词`
                     : scope === "prompts"
                       ? "暂无提示词收藏"
                       : scope === "failed"
                         ? "没有补全失败的工具"
-                        : "暂无高口碑工具"}
+                        : scope === "physical" ? "暂无实体产品" : "暂无高口碑工具"}
               </h2>
               {emptyState === "scope" && activeCategoryLabel && (
                 <p className="mt-1 text-[12.5px] text-muted-foreground">

@@ -19,6 +19,7 @@ export function buildSearchIndex(tools: ToolSummary[]): IndexedTool[] {
     const aliasesLower = (tool.aliases || []).map((a) => a.toLowerCase());
     const categoryLabel = PROMPT_CATEGORIES.find(({ id }) => id === tool.prompt?.category)?.label;
     const bodyParts = [
+      tool.isPhysical ? "实体产品" : "",
       tool.tagline || "",
       tool.summary || "",
       ...(tool.features || []),
