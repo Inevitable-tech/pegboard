@@ -48,26 +48,46 @@ test("shared X and Twitter variants resolve to the same post without tracking pa
 });
 
 test("X import matches the exact post and preserves prompt formatting in detail", async (t) => {
-  const previousKey = process.env.TWITTERAPI_IO_KEY;
-  process.env.TWITTERAPI_IO_KEY = "test-key";
+  const previousKey = process.env.X_BEARER_TOKEN;
+  process.env.X_BEARER_TOKEN = "test-key";
   t.after(() => {
-    if (previousKey === undefined) delete process.env.TWITTERAPI_IO_KEY;
-    else process.env.TWITTERAPI_IO_KEY = previousKey;
+    if (previousKey === undefined) delete process.env.X_BEARER_TOKEN;
+    else process.env.X_BEARER_TOKEN = previousKey;
   });
   const text = "Write a summary.\n\nUse three bullets.";
   t.mock.method(globalThis, "fetch", async (url: URL, init: RequestInit) => {
-    assert.equal(url.href, "https://api.twitterapi.io/twitter/tweets?tweet_ids=2");
-    assert.equal(new Headers(init.headers).get("X-API-Key"), "test-key");
-    return Response.json({ tweets: [
-      { id: "1", text: "Another post" },
-      { id: "2", text, author: { userName: "example" } },
-    ] });
+    assert.equal(url.origin + url.pathname, "https://api.x.com/2/tweets/2");
+    assert.equal(url.searchParams.get("post.fields"), "attachments,note_post");
+    assert.equal(url.searchParams.get("expansions"), "author_id,attachments.media_keys");
+    assert.equal(new Headers(init.headers).get("Authorization"), "Bearer test-key");
+    return Response.json({
+      data: { id: "2", text: "Write…", note_post: { text }, author_id: "4", attachments: { media_keys: ["3_2"] } },
+      includes: {
+        users: [{ id: "3", username: "other" }, { id: "4", username: "example" }],
+        media: [{ media_key: "3_2", url: "https://pbs.twimg.com/media/example.jpg" }],
+      },
+    });
   });
   const source = await readXPost("2");
+  assert.equal(source.name, "@example · X");
+  assert.equal(source.detail.bannerUrl, "https://pbs.twimg.com/media/example.jpg");
   const detail = normalizeToolDetail({ ...source, url: "https://x.com/i/status/2" });
   assert.equal(detail.promptText, text);
   assert.equal(detail.links.x, "https://x.com/i/status/2");
   assert.equal(detail.links.website, null);
+});
+
+test("X import rejects mismatched posts and surfaces rate limits", async (t) => {
+  const previous = process.env.X_BEARER_TOKEN;
+  process.env.X_BEARER_TOKEN = "test-key";
+  t.after(() => {
+    if (previous === undefined) delete process.env.X_BEARER_TOKEN;
+    else process.env.X_BEARER_TOKEN = previous;
+  });
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json({ data: { id: "1", text: "Other" } }));
+  await assert.rejects(readXPost("2"), /unavailable/);
+  request.mock.mockImplementation(async () => new Response(null, { status: 429 }));
+  await assert.rejects(readXPost("2"), /X API HTTP 429/);
 });
 
 test("imported prompt opens with editable source text and strips explicit wrapper", () => {
