@@ -57,7 +57,7 @@ test("X import matches the exact post and preserves prompt formatting in detail"
   const text = "Write a summary.\n\nUse three bullets.";
   t.mock.method(globalThis, "fetch", async (url: URL, init: RequestInit) => {
     assert.equal(url.origin + url.pathname, "https://api.x.com/2/tweets/2");
-    assert.equal(url.searchParams.get("post.fields"), "attachments,note_post");
+    assert.equal(url.searchParams.get("post.fields"), "attachments,note_post,article");
     assert.equal(url.searchParams.get("expansions"), "author_id,attachments.media_keys");
     assert.equal(new Headers(init.headers).get("Authorization"), "Bearer test-key");
     return Response.json({
@@ -75,6 +75,27 @@ test("X import matches the exact post and preserves prompt formatting in detail"
   assert.equal(detail.promptText, text);
   assert.equal(detail.links.x, "https://x.com/i/status/2");
   assert.equal(detail.links.website, null);
+});
+
+test("X articles retain the original title and full body instead of the short link", async (t) => {
+  const previous = process.env.X_BEARER_TOKEN;
+  process.env.X_BEARER_TOKEN = "test-key";
+  t.after(() => {
+    if (previous === undefined) delete process.env.X_BEARER_TOKEN;
+    else process.env.X_BEARER_TOKEN = previous;
+  });
+  const article = { title: "Design process", plain_text: "Intro.\n\nPrompt: Draw a map.\nConclusion." };
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    data: { id: "2", text: "https://t.co/example", article },
+  }));
+  const source = await readXPost("2");
+  const tool = normalizeToolDetail({ ...source, url: "https://x.com/i/status/2" });
+  assert.equal(tool.prompt?.title, article.title);
+  assert.equal(tool.prompt?.text, article.plain_text);
+  const index = buildSearchIndex([tool]);
+  assert.deepEqual(searchIndexedTools(index, "通用提示词"), [tool]);
+  assert.deepEqual(searchIndexedTools(index, "Conclusion"), [tool]);
+  assert.equal(tool.links.x, "https://x.com/i/status/2");
 });
 
 test("X import rejects mismatched posts and surfaces rate limits", async (t) => {

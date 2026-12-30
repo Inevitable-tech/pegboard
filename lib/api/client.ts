@@ -481,7 +481,7 @@ export function normalizeToolSummary(raw: unknown): ToolSummary {
     if (promptTitle && promptText && isPromptCategory(promptRecord.category) && promptVersion && promptVersion > 0) {
       prompt = { title: promptTitle, text: promptText, category: promptRecord.category, version: promptVersion };
     } else {
-      const text = extractPrompt(sourceText);
+      const text = detailObj.isXArticle === true ? sourceText : extractPrompt(sourceText);
       const title = asString(detailObj.promptTitle) || text.split("\n", 1)[0].slice(0, 100) || asString(r.name ?? r.title) || "X 提示词";
       prompt = { title, text, category: "general", version: 0 };
     }
