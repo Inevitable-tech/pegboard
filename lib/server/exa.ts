@@ -153,7 +153,7 @@ export async function metadata(p: Product, lease: string) {
   }
   if (post) {
     const { name, detail: source } = await readXPost(post);
-    const promptTitle = await generatePromptTitle(source.promptText).catch(() => null);
+    const promptTitle = source.promptTitle || await generatePromptTitle(source.promptText).catch(() => null);
     const detail = promptTitle ? { ...source, promptTitle } : source;
     const sql = db();
     await sql`UPDATE products SET name=${name},detail=${sql.json(detail)} WHERE id=${p.id} AND

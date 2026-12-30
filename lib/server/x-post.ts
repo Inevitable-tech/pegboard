@@ -2,6 +2,7 @@ type Post = {
   id: string;
   text?: string;
   author_id?: string;
+  article?: { title?: string; plain_text?: string };
   note_post?: { text?: string };
   attachments?: { media_keys?: string[] };
 };
@@ -18,7 +19,7 @@ export async function readXPost(id: string) {
   const token = process.env.X_BEARER_TOKEN;
   if (!token) throw Error("X_BEARER_TOKEN missing");
   const url = new URL(`https://api.x.com/2/tweets/${id}`);
-  url.searchParams.set("post.fields", "attachments,note_post");
+  url.searchParams.set("post.fields", "attachments,note_post,article");
   url.searchParams.set("expansions", "author_id,attachments.media_keys");
   url.searchParams.set("user.fields", "username");
   url.searchParams.set("media.fields", "url");
@@ -30,7 +31,8 @@ export async function readXPost(id: string) {
   });
   if (!response.ok) throw Error("X API HTTP " + response.status);
   const { data: post, includes }: PostResponse = await response.json();
-  const text = post?.note_post?.text?.trim() || post?.text?.trim();
+  const articleText = post?.article?.plain_text?.trim();
+  const text = articleText || post?.note_post?.text?.trim() || post?.text?.trim();
   if (post?.id !== id || !text) throw Error("Public X post text unavailable");
   const author = includes?.users?.find(user => user.id === post.author_id)?.username;
   const mediaKey = post.attachments?.media_keys?.[0];
@@ -38,6 +40,7 @@ export async function readXPost(id: string) {
   return {
     name: author && /^[\w]{1,15}$/.test(author) ? `@${author} · X` : "X",
     detail: {
+      ...(articleText && { isXArticle: true, promptTitle: post.article?.title?.trim() }),
       promptText: text,
       tagline: text.replace(/\s+/g, " ").slice(0, 180),
       xUrl: `https://x.com/i/status/${id}`,
